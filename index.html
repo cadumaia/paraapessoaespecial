@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#141416" />
+  <title>Nosso 2026</title>
+
+  <!-- Google Fonts: EXCLUSIVAMENTE DM Sans (pesos 300 a 700 + itálico) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       1. VARIÁVEIS DE DESIGN, CORES & CURVAS DE MOVIMENTO
+       ===================================================================== */
+    :root {
+      /* Paleta Noturna (papelaria escura refinada) */
+      --bg: #141416;
+      --bg-surface: #1A1A1E;
+      --polaroid-bg: #1E1E23;
+      --glass-bg: rgba(20, 20, 22, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+
+      /* Tipografia */
+      --text-primary: #EDE9EC;
+      --text-secondary: #A8A2AB;
+      --text-muted: rgba(168, 162, 171, 0.65);
+
+      /* Acentos */
+      --wine: #9B4D5B;
+      --wine-soft: rgba(155, 77, 91, 0.22);
+      --blush: #DDA4AF;
+      --blue: #6D93B8;
+      --blue-soft: rgba(109, 147, 184, 0.18);
+
+      /* Curvas de easing refinadas */
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* Raios e sombras */
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --shadow-polaroid: 0 22px 48px -18px rgba(0, 0, 0, 0.68), 0 4px 14px rgba(0, 0, 0, 0.35);
+      --shadow-polaroid-hover: 0 28px 56px -16px rgba(0, 0, 0, 0.78), 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    /* =====================================================================
+       2. RESET, SCROLL SUAVE & ACESSIBILIDADE
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.7;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+
+    body.lightbox-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    button, a {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--blush);
+      outline-offset: 3px;
+    }
+
+    ::selection {
+      background: rgba(221, 164, 175, 0.28);
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       3. FUNDO ATMOSFÉRICO FIXO (ZERO REPAINT NO SCROLL)
+       ===================================================================== */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      transform: translateZ(0);
+      background:
+        radial-gradient(ellipse 68% 55% at 12% 10%, rgba(155, 77, 91, 0.16) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 58% at 88% 88%, rgba(109, 147, 184, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 45% at 50% 50%, rgba(221, 164, 175, 0.035) 0%, transparent 70%);
+    }
+
+    /* =====================================================================
+       4. BARRA DE PROGRESSO DE LEITURA (2px, GPU scaleX)
+       ===================================================================== */
+    .reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-soft);
+    }
+
+    .reading-progress.is-visible {
+      opacity: 1;
+    }
+
+    .reading-progress__fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--wine) 0%, var(--blush) 50%, var(--blue) 100%);
+      transform-origin: left center;
+      transform: scaleX(0) translateZ(0);
+      will-change: transform;
+    }
+
+    /* =====================================================================
+       5. MINI BARRA DE NAVEGAÇÃO FLUTUANTE (GLASSMORPHISM)
+       ===================================================================== */
+    .floating-nav {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate3d(-50%, -18px, 0);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-smooth), transform 0.5s var(--ease-smooth);
+      max-width: calc(100vw - 24px);
+    }
+
+    .floating-nav.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    .floating-nav__link,
+    .floating-nav__icon-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.3s var(--ease-soft), background-color 0.3s var(--ease-soft), transform 0.2s var(--ease-smooth);
+    }
+
+    .floating-nav__link:hover,
+    .floating-nav__icon-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .floating-nav__link:active,
+    .floating-nav__icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .floating-nav__link[aria-current="true"] {
+      color: var(--text-primary);
+      background: rgba(155, 77, 91, 0.32);
+      box-shadow: inset 0 0 0 1px rgba(221, 164, 175, 0.28);
+    }
+
+    .floating-nav__divider {
+      width: 1px;
+      height: 16px;
+      background: var(--glass-border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .floating-nav__icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 10px;
+    }
+
+    /* =====================================================================
+       6. TELA DE CAPA (CROSSFADE + LEVE ESCALA)
+       ===================================================================== */
+    .cover {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px;
+      opacity: 1;
+      transform: scale(1) translateZ(0);
+      transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth), visibility 0.65s linear;
+      will-change: opacity, transform;
+    }
+
+    .cover.is-hidden {
+      opacity: 0;
+      transform: scale(0.97) translateZ(0);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover__eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--blue);
+      margin-bottom: 24px;
+    }
+
+    .cover__emblem {
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover__title {
+      font-size: clamp(2.4rem, 9vw, 3.6rem);
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .cover__subtitle {
+      font-size: clamp(0.95rem, 3.4vw, 1.08rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text-secondary);
+      max-width: 340px;
+      margin-bottom: 34px;
+    }
+
+    .cover__line {
+      width: 56px;
+      height: 1.5px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--wine), var(--blush), var(--blue));
+      margin-bottom: 34px;
+      opacity: 0.85;
+    }
+
+    .btn-open {
+      appearance: none;
+      border: 1px solid rgba(221, 164, 175, 0.35);
+      background: var(--wine);
+      color: #FFF7F8;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      padding: 15px 34px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 14px 32px -12px rgba(155, 77, 91, 0.65);
+      transition: transform 0.35s var(--ease-smooth), background-color 0.3s var(--ease-soft), box-shadow 0.35s var(--ease-smooth);
+    }
+
+    .btn-open:hover {
+      background: #AB5766;
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px -12px rgba(155, 77, 91, 0.8);
+    }
+
+    .btn-open:active {
+      transform: scale(0.985);
+    }
+
+    .btn-open svg {
+      transition: transform 0.35s var(--ease-smooth);
+    }
+
+    .btn-open:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* =====================================================================
+       7. CONTEÚDO PRINCIPAL (SURGE COM CROSSFADE + TRANSLATEY)
+       ===================================================================== */
+    .main-content {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(88px + env(safe-area-inset-top)) 20px calc(56px + env(safe-area-inset-bottom));
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.75s var(--ease-smooth), transform 0.8s var(--ease-smooth), visibility 0.75s linear;
+      will-change: opacity, transform;
+    }
+
+    .main-content.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+
+    /* Reveal único durante o scroll */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      transition: opacity 0.75s var(--ease-smooth), transform 0.8s var(--ease-smooth);
+      transition-delay: var(--delay, 0ms);
+      will-change: opacity, transform;
+    }
+
+    .reveal.is-inview {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* =====================================================================
+       8. SEÇÃO DA CARTA
+       ===================================================================== */
+    .letter-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 40px 26px 36px;
+      box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.72);
+    }
+
+    @media (min-width: 600px) {
+      .letter-card {
+        padding: 56px 52px 48px;
+      }
+    }
+
+    .letter-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--wine), var(--blush), var(--blue));
+      opacity: 0.9;
+    }
+
+    .letter__meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .letter__date {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--blue);
+    }
+
+    .letter__dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .letter__dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .letter__dots span:nth-child(1) { background: var(--wine); }
+    .letter__dots span:nth-child(2) { background: var(--blush); }
+    .letter__dots span:nth-child(3) { background: var(--blue); }
+
+    .letter__greeting {
+      font-size: clamp(1.55rem, 5vw, 1.95rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+    }
+
+    .letter__body {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      font-size: clamp(0.96rem, 2.8vw, 1.02rem);
+      font-weight: 300;
+      line-height: 1.88;
+      color: rgba(237, 233, 236, 0.9);
+    }
+
+    .letter__closing {
+      margin-top: 34px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .letter__closing-label {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--blush);
+      margin-bottom: 4px;
+    }
+
+    .letter__signature {
+      font-size: 1.45rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    /* Indicador sutil de continuação após a assinatura */
+    .scroll-cue {
+      display: flex;
+      justify-content: center;
+      margin: 28px 0 64px;
+    }
+
+    .scroll-cue__link {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      transition: color 0.3s var(--ease-soft), transform 0.25s var(--ease-smooth);
+    }
+
+    .scroll-cue__link:hover {
+      color: var(--blush);
+    }
+
+    .scroll-cue__link:active {
+      transform: scale(0.96);
+    }
+
+    .scroll-cue__arrow {
+      animation: gentleBounce 2.6s var(--ease-soft) infinite;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% {
+        opacity: 0.45;
+        transform: translateY(0);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(5px);
+      }
+    }
+
+    /* =====================================================================
+       9. POLAROID PRINCIPAL EM DESTAQUE + WASHI TAPE
+       ===================================================================== */
+    .section-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .section-header__eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--blush);
+      margin-bottom: 8px;
+    }
+
+    .section-header__title {
+      font-size: clamp(1.45rem, 4.8vw, 1.8rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .section-header__line {
+      width: 44px;
+      height: 1.5px;
+      margin: 14px auto 0;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--wine), var(--blue));
+    }
+
+    .featured-section {
+      margin-bottom: 76px;
+    }
+
+    .polaroid {
+      position: relative;
+      background: var(--polaroid-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 12px 20px;
+      box-shadow: var(--shadow-polaroid);
+      transform: rotate(var(--tilt, 0deg)) translateZ(0);
+      transition: transform 0.55s var(--ease-smooth), box-shadow 0.55s var(--ease-smooth), border-color 0.4s var(--ease-soft);
+      will-change: transform;
+    }
+
+    .polaroid.is-clickable {
+      cursor: pointer;
+    }
+
+    .polaroid.is-clickable:hover {
+      transform: rotate(0deg) translateY(-5px) translateZ(0);
+      box-shadow: var(--shadow-polaroid-hover);
+      border-color: rgba(221, 164, 175, 0.28);
+    }
+
+    .polaroid.is-clickable:active {
+      transform: rotate(0deg) scale(0.985) translateZ(0);
+    }
+
+    .polaroid--featured {
+      max-width: 390px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+      --tilt: -1.4deg;
+    }
+
+    /* Washi tape translúcida */
+    .washi-tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      width: 96px;
+      height: 24px;
+      transform: translateX(-50%) rotate(2.5deg);
+      background: linear-gradient(90deg, rgba(221, 164, 175, 0.28), rgba(109, 147, 184, 0.26));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      pointer-events: none;
+      z-index: 2;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .polaroid__frame {
+      position: relative;
+      width: 100%;
+      /* Se a foto principal for horizontal (paisagem), troque "4 / 5" por "4 / 3" */
+      aspect-ratio: 4 / 5;
+      border-radius: 7px;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(155, 77, 91, 0.14), rgba(109, 147, 184, 0.14));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .polaroid__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.65s var(--ease-smooth);
+    }
+
+    .polaroid.is-clickable:hover .polaroid__img {
+      transform: scale(1.03);
+    }
+
+    .polaroid__fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 20px;
+      color: var(--text-secondary);
+    }
+
+    .polaroid.is-missing .polaroid__img {
+      display: none;
+    }
+
+    .polaroid.is-missing .polaroid__fallback {
+      display: flex;
+    }
+
+    .polaroid__fallback svg {
+      color: var(--blush);
+      opacity: 0.78;
+    }
+
+    .polaroid__fallback-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-secondary);
+    }
+
+    .polaroid__fallback-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .polaroid__caption {
+      margin-top: 14px;
+      padding: 0 6px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       10. GALERIA 2x2 ("Nossos pedacinhos de 2026")
+       ===================================================================== */
+    .gallery-section {
+      margin-bottom: 64px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (min-width: 560px) {
+      .gallery-grid {
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    .gallery-grid .polaroid:nth-child(1) { --tilt: -1.6deg; }
+    .gallery-grid .polaroid:nth-child(2) { --tilt: 1.4deg; }
+    .gallery-grid .polaroid:nth-child(3) { --tilt: 1.2deg; }
+    .gallery-grid .polaroid:nth-child(4) { --tilt: -1.5deg; }
+    .gallery-grid .polaroid:nth-child(5) { --tilt: -1.2deg; }
+    .gallery-grid .polaroid:nth-child(6) { --tilt: 1.6deg; }
+
+    .gallery-grid .polaroid__caption {
+      font-size: 0.8rem;
+      margin-top: 12px;
+    }
+
+    /* =====================================================================
+       11. RODAPÉ DISCRETO
+       ===================================================================== */
+    .footer {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding-top: 12px;
+    }
+
+    .footer__line {
+      width: 100%;
+      max-width: 240px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--wine), var(--blush), var(--blue), transparent);
+      opacity: 0.7;
+    }
+
+    .footer__text {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .btn-back-cover {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: color 0.3s var(--ease-soft), border-color 0.3s var(--ease-soft), background-color 0.3s var(--ease-soft), transform 0.25s var(--ease-smooth);
+    }
+
+    .btn-back-cover:hover {
+      color: var(--text-primary);
+      border-color: rgba(221, 164, 175, 0.38);
+      background: rgba(155, 77, 91, 0.14);
+    }
+
+    .btn-back-cover:active {
+      transform: scale(0.97);
+    }
+
+    /* =====================================================================
+       12. LIGHTBOX ULTRA-FLUIDO (SWIPE REAL-TIME + TRANSIÇÃO DIRECIONAL)
+       ===================================================================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+      /* Fundo sólido (sem backdrop-filter): o blur de tela cheia era o maior custo
+         de GPU durante as transições, principalmente no celular */
+      background: rgba(10, 10, 12, 0.95);
+      opacity: 0;
+      contain: layout paint;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-smooth), visibility 0.35s linear;
+    }
+
+    .lightbox.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox__topbar {
+      position: absolute;
+      top: max(16px, env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .lightbox__counter {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      background: rgba(30, 30, 35, 0.72);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      pointer-events: auto;
+    }
+
+    .lightbox__close {
+      appearance: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 30, 35, 0.78);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background-color 0.25s var(--ease-soft), border-color 0.25s var(--ease-soft), transform 0.2s var(--ease-smooth);
+    }
+
+    .lightbox__close:hover {
+      background: var(--wine);
+      border-color: var(--wine);
+    }
+
+    .lightbox__close:active {
+      transform: scale(0.94);
+    }
+
+    .lightbox__stage {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .lightbox__figure {
+      width: 100%;
+      max-width: 480px;
+      background: var(--polaroid-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 12px 18px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.78);
+      transform: scale(0.94) translate3d(0, 0, 0);
+      opacity: 0;
+      transition: transform 0.42s var(--ease-smooth), opacity 0.36s var(--ease-smooth);
+      will-change: transform, opacity;
+    }
+
+    .lightbox.is-open .lightbox__figure {
+      transform: scale(1) translate3d(0, 0, 0);
+      opacity: 1;
+    }
+
+    .lightbox__figure.is-dragging {
+      transition: none;
+    }
+
+    .lightbox__img-wrap {
+      border-radius: 8px;
+      overflow: hidden;
+      background: #141416;
+      max-height: 68vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox__img {
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      transition: opacity 0.28s var(--ease-smooth);
+    }
+
+    .lightbox__img.is-loading {
+      opacity: 0;
+    }
+
+    .lightbox__caption {
+      margin-top: 14px;
+      padding: 0 6px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--text-secondary);
+      min-height: 1.4em;
+    }
+
+    .lightbox__nav {
+      appearance: none;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 30, 35, 0.8);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      transition: background-color 0.25s var(--ease-soft), transform 0.2s var(--ease-smooth), opacity 0.25s var(--ease-soft);
+    }
+
+    .lightbox__nav:hover {
+      background: rgba(155, 77, 91, 0.65);
+    }
+
+    .lightbox__nav:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    .lightbox__nav--prev { left: -6px; }
+    .lightbox__nav--next { right: -6px; }
+
+    @media (min-width: 640px) {
+      .lightbox__nav--prev { left: -56px; }
+      .lightbox__nav--next { right: -56px; }
+    }
+
+    /* =====================================================================
+       13. RESPEITO A PREFERÊNCIA DE MOVIMENTO REDUZIDO
+       ===================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .reveal,
+      .main-content,
+      .cover,
+      .polaroid,
+      .lightbox__figure {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Camada atmosférica fixa (GPU, zero repaint no scroll) -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Barra de progresso de leitura (2px, GPU scaleX) -->
+  <div class="reading-progress" id="readingProgress" aria-hidden="true">
+    <div class="reading-progress__fill" id="readingProgressFill"></div>
+  </div>
+
+  <!-- Mini barra de navegação flutuante (glassmorphism) -->
+  <nav class="floating-nav" id="floatingNav" aria-label="Navegação da carta">
+    <a href="#carta" class="floating-nav__link" data-section="carta" aria-current="true">Carta</a>
+    <a href="#destaque" class="floating-nav__link" data-section="destaque">Destaque</a>
+    <a href="#momentos" class="floating-nav__link" data-section="momentos">Momentos</a>
+    <span class="floating-nav__divider" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="floating-nav__icon-btn"
+      id="navBackCover"
+      aria-label="Voltar à capa"
+      title="Voltar à capa"
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </button>
+  </nav>
+
+  <!-- ===================================================================
+       1. TELA DE CAPA
+       =================================================================== -->
+  <section class="cover" id="coverScreen" aria-label="Capa da carta Nosso 2026">
+    <p class="cover__eyebrow">De coração &bull; 2026</p>
+
+    <!-- Ícone SVG de dois círculos entrelaçados -->
+    <div class="cover__emblem" aria-hidden="true">
+      <svg width="78" height="48" viewBox="0 0 78 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="29" cy="24" r="18" stroke="#DDA4AF" stroke-width="1.7" />
+        <circle cx="49" cy="24" r="18" stroke="#6D93B8" stroke-width="1.7" />
+      </svg>
+    </div>
+
+    <h1 class="cover__title">Que ano, hein?</h1>
+    <p class="cover__subtitle">Uma recordação para guardar esse ano tão especial que foi 2026, pois seria injusto passar despercebido o que teve nesse ano.
+      <br>
+      Espero que goste.
+    </p>
+    <div class="cover__line" aria-hidden="true"></div>
+
+    <button type="button" class="btn-open" id="openLetterBtn">
+      <span>Cuida minino</span>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </section>
+
+  <!-- ===================================================================
+       2. CONTEÚDO PRINCIPAL
+       =================================================================== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- SEÇÃO: CARTA -->
+    <section id="carta" aria-labelledby="letterGreeting">
+      <article class="letter-card">
+        <div class="letter__meta">
+          <span class="letter__date">Nosso 2026 &bull; Com muito carinho </span>
+          <div class="letter__dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <h2 class="letter__greeting" id="letterGreeting">Para Você mesma, Letícia, que está aí do outro lado com a xícara na mão, ou ao lado.</h2>
+
+        <div class="letter__body">
+          <p class="reveal" style="--delay: 40ms;">
+            Estamos no fim do ano, e é impossível lembrar de tudo o que aconteceu em minha vida e não destacá-la como ponto principal,
+            nossa amizade transformou os meus dias muito rápido, sendo todo o meu ponto de paz durante esse período, principalmente após o fatídico ano de 2025,
+            que foi um ano de muita prosperidade e boas notícias, mas também ficou marcado por muitas perdas em muitos sentidos, então cheguei a pensar
+            que o que estava reservado para mim seria apenas um ano monótono e padrão, mas aí você apareceu na minha vida e mostrou que seria completamente diferente.
+          </p>
+
+          <p class="reveal" style="--delay: 110ms;">
+            Foram inúmeros momentos de leveza, segurança e carinho.
+            Lutas medonhas e árduas entre inúmeros aplicativos para fazer nossas reuniões, compartilhamento de gostos pessoais,
+            viagens conturbadas entre um escritório e outro, sem contar as nossas coincidências que chegavam a dar coceira, de tão coincidentes
+            (Máfia Pura).
+            <br>
+            As surpresas feitas, o combate ao seu jeito TEIMOOOSO que ressaltava em ter, mas eu estava lá para retrucar
+            e com todo o carinho dado, seria LOUCURA deixar tudo isso de fora ao fazer minha retrospectiva, então dedico toda essa página a você,
+            que fez tudo para tornar nossos momentos o mais confortáveis e claros possíveis (por mais que eu não os entendesse de primeira)
+            
+          </p>
+
+          <p class="reveal" style="--delay: 180ms;">
+            Você estava sempre ao meu lado, nos momentos bons e nos momentos ruins (nos carinhos e cascudos).
+            <br>
+            O que eu sinto foi verdadeiro, inteiro e sereno. Nunca havia encontrado alguém como você e nunca encontrarei,
+            leve, teimosinha, riso frouxo, carinhosa, preocupada, presente, o seu sorriso e olhares lindos e brilhantes, mesmo que em câmera
+            e a forma como você marcou a minha vida é algo
+            que me transformou para sempre, você me fez enxergar que é possível sentir algo verdadeiro por alguém e ter uma conexão forte na vida
+          , por mais que hajam dificuldades em nossa estrada.
+          </p>
+
+          <p class="reveal" style="--delay: 250ms;">
+            Desejo que seu ano novo seja iluminado, leve e continue cheio de motivos para sorrir, como sempre faz.
+            Não perca sua identidade, o seu brilho, o seu jeito único e especial de ser.
+            Saiba que, independente do que aconteça daqui pra frente, você terá sempre um lugar especial guardado em minha vida <br>
+            Obrigado por tudo, Letícia, dedico isso que fiz a você e a todos os oito meses, dezoito dias, vinte e uma horas e quarenta e seis minutos que passei ao seu lado, registrado na data que finalizo esse registro.
+          </p>
+        </div>
+
+        <div class="letter__closing reveal" style="--delay: 300ms;">
+          <p class="letter__closing-label">Com todo o meu carinho e afeto,</p>
+          <p class="letter__signature">C.</p>
+          <p class="reveal" style="--delay: 250ms;"> Abaixo seguem algumas fotos que marcaram os nossos momentos</p>
+        </div>
+      </article>
+
+      <!-- Indicador sutil de continuação -->
+      <div class="scroll-cue reveal" style="--delay: 340ms;">
+        <a href="#destaque" class="scroll-cue__link">
+          <span>Ver nossas fotos</span>
+          <svg class="scroll-cue__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12l7 7 7-7" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- SEÇÃO: POLAROID PRINCIPAL EM DESTAQUE -->
+    <section id="destaque" class="featured-section" aria-labelledby="featuredTitle">
+      <header class="section-header reveal">
+        <p class="section-header__eyebrow">Em destaque</p>
+        <h3 class="section-header__title" id="featuredTitle">Nosso 2026</h3>
+        <div class="section-header__line" aria-hidden="true"></div>
+      </header>
+
+      <!-- EDITE AQUI: Coloque sua foto principal em fotos/nos.jpg e ajuste a legenda -->
+      <figure class="polaroid polaroid--featured reveal" data-photo-card data-caption="Aquele pós racha pingando e com o pé lascado, mas você estava perto, me fazendo nem sentir a dor.">
+        <span class="washi-tape" aria-hidden="true"></span>
+        <div class="polaroid__frame">
+          <img
+            src="fotos/nos.jpeg"
+            alt="Nossa foto juntos em 2026"
+            class="polaroid__img"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="polaroid__fallback" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <span class="polaroid__fallback-label">Nossa foto</span>
+          </div>
+        </div>
+        <figcaption class="polaroid__caption">Aquele pós racha pingando e com o pé lascado, mas você estava perto, me fazendo nem sentir a dor.</figcaption>
+      </figure>
+    </section>
+
+    <!-- SEÇÃO: GALERIA 2x2 -->
+    <section id="momentos" class="gallery-section" aria-labelledby="galleryTitle">
+      <header class="section-header reveal">
+        <p class="section-header__eyebrow">Memórias que guardo</p>
+        <h3 class="section-header__title" id="galleryTitle">Nossos pedacinhos de 2026</h3>
+        <div class="section-header__line" aria-hidden="true"></div>
+      </header>
+
+      <div class="gallery-grid">
+        <!-- EDITE AQUI: Foto 1 -->
+        <figure class="polaroid reveal" style="--delay: 40ms;" data-photo-card data-caption="Um dos meus dias favoritos. (Por mais que eu tenha ficado com cara de pastel)">
+          <div class="polaroid__frame">
+            <img src="fotos/foto1.jpeg" alt="Registro 1 de 2026" class="polaroid__img" loading="lazy" decoding="async" />
+            <div class="polaroid__fallback" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span class="polaroid__fallback-label">Foto 1</span>
+            </div>
+          </div>
+          <figcaption class="polaroid__caption">Um dos meus dias favoritos. (Por mais que eu tenha ficado com cara de pastel)</figcaption>
+        </figure>
+
+        <!-- EDITE AQUI: Foto 2 -->
+        <figure class="polaroid reveal" style="--delay: 110ms;" data-photo-card data-caption="O sorriso que mudou meu ano.">
+          <div class="polaroid__frame">
+            <img src="fotos/foto2.jpeg" alt="Registro 2 de 2026" class="polaroid__img" loading="lazy" decoding="async" />
+            <div class="polaroid__fallback" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span class="polaroid__fallback-label">Foto 2</span>
+            </div>
+          </div>
+          <figcaption class="polaroid__caption">O sorrisão que mudou meu ano.</figcaption>
+        </figure>
+
+        <!-- EDITE AQUI: Foto 3 -->
+        <figure class="polaroid reveal" style="--delay: 180ms;" data-photo-card data-caption="A febre desse filtro.">
+          <div class="polaroid__frame">
+            <img src="fotos/foto3.jpeg" alt="Registro 3 de 2026" class="polaroid__img" loading="lazy" decoding="async" />
+            <div class="polaroid__fallback" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span class="polaroid__fallback-label">Foto 3</span>
+            </div>
+          </div>
+          <figcaption class="polaroid__caption">A febre desse filtro.</figcaption>
+        </figure>
+
+        <!-- EDITE AQUI: Foto 4 -->
+        <figure class="polaroid reveal" style="--delay: 250ms;" data-photo-card data-caption="Mais fotos dormindo do que juntos, foi complicado KKKKK.">
+          <div class="polaroid__frame">
+            <img src="fotos/foto4.jpeg" alt="Registro 4 de 2026" class="polaroid__img" loading="lazy" decoding="async" />
+            <div class="polaroid__fallback" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span class="polaroid__fallback-label">Foto 4</span>
+            </div>
+          </div>
+          <figcaption class="polaroid__caption">Mais fotos dormindo do que juntos, foi complicado KKKKK.</figcaption>
+        </figure>
+
+        <!-- EDITE AQUI: Foto 5 (salve a imagem como fotos/foto5.jpeg e ajuste a legenda) -->
+        <figure class="polaroid reveal" style="--delay: 40ms;" data-photo-card data-caption="Um dos problemas técnicos que enfrentávamos.">
+          <div class="polaroid__frame">
+            <img src="fotos/foto5.jpeg" alt="Registro 5 de 2026" class="polaroid__img" loading="lazy" decoding="async" />
+            <div class="polaroid__fallback" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span class="polaroid__fallback-label">Foto 5</span>
+            </div>
+          </div>
+          <figcaption class="polaroid__caption">Um dos problemas técnicos que enfrentávamos.</figcaption>
+        </figure>
+
+        <!-- EDITE AQUI: Foto 6 (salve a imagem como fotos/foto6.jpeg e ajuste a legenda) -->
+        <figure class="polaroid reveal" style="--delay: 110ms;" data-photo-card data-caption="Um dos meus humores favoritos no começo, falar da Messevixi">
+          <div class="polaroid__frame">
+            <img src="fotos/foto6.jpeg" alt="Registro 6 de 2026" class="polaroid__img" loading="lazy" decoding="async" />
+            <div class="polaroid__fallback" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span class="polaroid__fallback-label">Foto 6</span>
+            </div>
+          </div>
+          <figcaption class="polaroid__caption">Um dos meus humores favoritos no começo, falar da Messevixi</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- RODAPÉ DISCRETO -->
+    <footer class="footer reveal">
+      <div class="footer__line" aria-hidden="true"></div>
+      <p class="footer__text">Feito por mim, para você. &bull; 2026</p>
+      <button type="button" class="btn-back-cover" id="backToCoverBtn">Voltar à capa</button>
+    </footer>
+  </main>
+
+  <!-- ===================================================================
+       3. LIGHTBOX INTERATIVO
+       =================================================================== -->
+  <div
+    class="lightbox"
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visualização ampliada da foto"
+  >
+    <div class="lightbox__topbar">
+      <span class="lightbox__counter" id="lightboxCounter">1 / 1</span>
+      <button type="button" class="lightbox__close" id="lightboxClose" aria-label="Fechar foto">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="lightbox__stage" id="lightboxStage">
+      <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightboxPrev" aria-label="Foto anterior">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+
+      <figure class="lightbox__figure" id="lightboxFigure">
+        <div class="lightbox__img-wrap">
+          <img alt="Foto ampliada" class="lightbox__img" id="lightboxImg" decoding="async" draggable="false" />
+        </div>
+        <figcaption class="lightbox__caption" id="lightboxCaption"></figcaption>
+      </figure>
+
+      <button type="button" class="lightbox__nav lightbox__nav--next" id="lightboxNext" aria-label="Próxima foto">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       4. JAVASCRIPT PURO (TRANSIÇÕES, SCROLL PROGRESS, NAV & LIGHTBOX)
+       =================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const coverScreen = document.getElementById('coverScreen');
+      const mainContent = document.getElementById('mainContent');
+      const openLetterBtn = document.getElementById('openLetterBtn');
+      const backToCoverBtn = document.getElementById('backToCoverBtn');
+      const navBackCover = document.getElementById('navBackCover');
+
+      const readingProgress = document.getElementById('readingProgress');
+      const readingProgressFill = document.getElementById('readingProgressFill');
+      const floatingNav = document.getElementById('floatingNav');
+      const navLinks = Array.from(document.querySelectorAll('.floating-nav__link'));
+      const sections = ['carta', 'destaque', 'momentos']
+        .map(function (id) { return document.getElementById(id); })
+        .filter(Boolean);
+
+      let isLetterOpen = false;
+      let progressTicking = false;
+
+      // -----------------------------------------------------------------
+      // A. Crossfade suave entre Capa e Carta
+      // -----------------------------------------------------------------
+      function openLetter() {
+        if (isLetterOpen) return;
+        isLetterOpen = true;
+        coverScreen.classList.add('is-hidden');
+        mainContent.classList.add('is-visible');
+        readingProgress.classList.add('is-visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        updateScrollUI();
+        initRevealObserver();
+      }
+
+      function closeToCover() {
+        if (!isLetterOpen) return;
+        isLetterOpen = false;
+        floatingNav.classList.remove('is-visible');
+        readingProgress.classList.remove('is-visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        setTimeout(function () {
+          mainContent.classList.remove('is-visible');
+          coverScreen.classList.remove('is-hidden');
+        }, 120);
+      }
+
+      openLetterBtn.addEventListener('click', openLetter);
+      backToCoverBtn.addEventListener('click', closeToCover);
+      navBackCover.addEventListener('click', closeToCover);
+
+      // -----------------------------------------------------------------
+      // B. Barra de progresso de leitura (rAF + GPU scaleX) e Floating Nav
+      // -----------------------------------------------------------------
+      function updateScrollUI() {
+        progressTicking = false;
+        if (!isLetterOpen) return;
+
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+
+        readingProgressFill.style.transform = 'scaleX(' + progress.toFixed(4) + ') translateZ(0)';
+
+        if (scrollTop > 70) {
+          floatingNav.classList.add('is-visible');
+        } else {
+          floatingNav.classList.remove('is-visible');
+        }
+      }
+
+      window.addEventListener('scroll', function () {
+        if (!progressTicking) {
+          progressTicking = true;
+          window.requestAnimationFrame(updateScrollUI);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', updateScrollUI, { passive: true });
+
+      // -----------------------------------------------------------------
+      // C. Destaque da seção ativa na mini barra flutuante
+      // -----------------------------------------------------------------
+      if ('IntersectionObserver' in window) {
+        const navObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            const activeId = entry.target.id;
+            navLinks.forEach(function (link) {
+              if (link.dataset.section === activeId) {
+                link.setAttribute('aria-current', 'true');
+              } else {
+                link.removeAttribute('aria-current');
+              }
+            });
+          });
+        }, {
+          rootMargin: '-28% 0px -55% 0px',
+          threshold: 0.01
+        });
+
+        sections.forEach(function (sec) { navObserver.observe(sec); });
+      }
+
+      // -----------------------------------------------------------------
+      // D. Scroll Reveal único (unobserve após revelar para não piscar)
+      // -----------------------------------------------------------------
+      let revealInitialized = false;
+      function initRevealObserver() {
+        if (revealInitialized) return;
+        revealInitialized = true;
+
+        const items = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) {
+          items.forEach(function (el) { el.classList.add('is-inview'); });
+          return;
+        }
+
+        const revealObserver = new IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-inview');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.1,
+          rootMargin: '0px 0px -30px 0px'
+        });
+
+        items.forEach(function (el) { revealObserver.observe(el); });
+      }
+
+      // -----------------------------------------------------------------
+      // E. Registro das fotos em ordem do DOM + fallback para ausentes
+      //    (a ordem de navegação não depende mais da ordem de carregamento)
+      // -----------------------------------------------------------------
+      const photoCards = Array.from(document.querySelectorAll('[data-photo-card]'));
+      const galleryItems = [];
+
+      photoCards.forEach(function (card) {
+        const img = card.querySelector('img');
+        if (!img) return;
+
+        const caption = card.getAttribute('data-caption') || '';
+        const item = {
+          card: card,
+          src: img.getAttribute('src'),
+          alt: img.getAttribute('alt') || 'Foto de 2026',
+          caption: caption,
+          missing: false,
+          ready: false
+        };
+        galleryItems.push(item);
+
+        card.classList.add('is-clickable');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', 'Ampliar foto: ' + (caption || 'memória'));
+
+        function markMissing() {
+          item.missing = true;
+          card.classList.add('is-missing');
+          card.classList.remove('is-clickable');
+          card.removeAttribute('role');
+          card.removeAttribute('tabindex');
+          card.removeAttribute('aria-label');
+        }
+
+        if (img.complete && img.naturalWidth === 0 && img.currentSrc) {
+          markMissing();
+        } else {
+          img.addEventListener('error', markMissing, { once: true });
+        }
+
+        card.addEventListener('click', function () {
+          if (!item.missing) openLightbox(item);
+        });
+
+        card.addEventListener('keydown', function (event) {
+          if (item.missing) return;
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openLightbox(item);
+          }
+        });
+      });
+
+      function availableItems() {
+        return galleryItems.filter(function (item) { return !item.missing; });
+      }
+
+      // Cache de imagens já baixadas E decodificadas (troca instantânea, sem "piscar")
+      const imageCache = new Map();
+      function loadImage(item) {
+        if (imageCache.has(item.src)) return imageCache.get(item.src);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = item.src;
+        const ready = (img.decode ? img.decode() : new Promise(function (resolve, reject) {
+          img.onload = resolve;
+          img.onerror = reject;
+        })).then(function () {
+          item.ready = true;
+          return img; // mantém a referência viva para o navegador reaproveitar a imagem decodificada
+        }).catch(function () {
+          imageCache.delete(item.src);
+          return null;
+        });
+        imageCache.set(item.src, ready);
+        return ready;
+      }
+
+      function wait(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      }
+
+      // -----------------------------------------------------------------
+      // F. Lightbox fluido: animações na GPU (Web Animations API),
+      //    pré-decodificação das vizinhas e swipe que acompanha o dedo
+      // -----------------------------------------------------------------
+      const lightbox = document.getElementById('lightbox');
+      const lightboxStage = document.getElementById('lightboxStage');
+      const lightboxFigure = document.getElementById('lightboxFigure');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxCounter = document.getElementById('lightboxCounter');
+      const lightboxClose = document.getElementById('lightboxClose');
+      const lightboxPrev = document.getElementById('lightboxPrev');
+      const lightboxNext = document.getElementById('lightboxNext');
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const canAnimate = typeof lightboxFigure.animate === 'function';
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const EASE_IN = 'cubic-bezier(0.4, 0, 1, 1)';
+
+      let currentItem = null;
+      let isSliding = false;
+      let pendingDirection = 0;
+      let navToken = 0;
+
+      function lockScroll() {
+        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+        if (scrollbarWidth > 0) {
+          document.body.style.paddingRight = scrollbarWidth + 'px';
+        }
+        document.body.classList.add('lightbox-open');
+      }
+
+      function unlockScroll() {
+        document.body.classList.remove('lightbox-open');
+        document.body.style.paddingRight = '';
+      }
+
+      function neighbor(item, direction) {
+        const list = availableItems();
+        if (!list.length) return null;
+        const idx = Math.max(0, list.indexOf(item));
+        return list[(idx + direction + list.length) % list.length];
+      }
+
+      function preloadAdjacent(item) {
+        if (availableItems().length < 2) return;
+        // Em momento ocioso para não competir com a animação atual
+        const run = function () {
+          loadImage(neighbor(item, 1));
+          loadImage(neighbor(item, -1));
+        };
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(run, { timeout: 400 });
+        } else {
+          setTimeout(run, 120);
+        }
+      }
+
+      function renderLightboxItem(item) {
+        const list = availableItems();
+        currentItem = item;
+
+        if (!item.ready) {
+          lightboxImg.classList.add('is-loading');
+          loadImage(item).then(function () {
+            if (currentItem === item) lightboxImg.classList.remove('is-loading');
+          });
+        } else {
+          lightboxImg.classList.remove('is-loading');
+        }
+
+        lightboxImg.src = item.src;
+        lightboxImg.alt = item.alt;
+        lightboxCaption.textContent = item.caption;
+        lightboxCounter.textContent = (list.indexOf(item) + 1) + ' / ' + list.length;
+
+        const showNav = list.length > 1;
+        lightboxPrev.style.display = showNav ? 'inline-flex' : 'none';
+        lightboxNext.style.display = showNav ? 'inline-flex' : 'none';
+        preloadAdjacent(item);
+      }
+
+      function stopFigureAnimations() {
+        if (lightboxFigure.getAnimations) {
+          lightboxFigure.getAnimations().forEach(function (anim) { anim.cancel(); });
+        }
+        lightboxFigure.style.transform = '';
+        lightboxFigure.style.opacity = '';
+        lightboxFigure.classList.remove('is-dragging');
+      }
+
+      function openLightbox(item) {
+        if (!item || item.missing) return;
+        navToken++;
+        isSliding = false;
+        pendingDirection = 0;
+        stopFigureAnimations();
+        renderLightboxItem(item);
+        lockScroll();
+        lightbox.classList.add('is-open');
+      }
+
+      function closeLightbox() {
+        navToken++;
+        isSliding = false;
+        pendingDirection = 0;
+        stopFigureAnimations();
+        lightbox.classList.remove('is-open');
+        unlockScroll();
+      }
+
+      // fromX / fromOpacity permitem continuar a animação de onde o dedo soltou
+      function navigateSlide(direction, fromX, fromOpacity) {
+        if (availableItems().length < 2) return;
+
+        // Cliques/teclas rápidos ficam enfileirados em vez de serem ignorados
+        if (isSliding) {
+          pendingDirection = direction;
+          return;
+        }
+
+        const target = neighbor(currentItem, direction);
+        if (!target || target === currentItem) return;
+
+        const token = ++navToken;
+        isSliding = true;
+
+        // Começa a baixar/decodificar já, em paralelo à animação de saída
+        const imageReady = loadImage(target);
+
+        if (!canAnimate || reduceMotion.matches) {
+          stopFigureAnimations();
+          renderLightboxItem(target);
+          isSliding = false;
+          return;
+        }
+
+        const startX = fromX || 0;
+        const startOpacity = fromOpacity == null ? 1 : fromOpacity;
+        const travel = Math.min(140, Math.max(70, lightboxStage.clientWidth * 0.22));
+        const exitX = direction > 0 ? -travel : travel;
+
+        lightboxFigure.classList.add('is-dragging'); // desliga a transição CSS durante o slide
+        const exitAnim = lightboxFigure.animate([
+          { transform: 'translate3d(' + startX + 'px, 0, 0)', opacity: startOpacity },
+          { transform: 'translate3d(' + exitX + 'px, 0, 0)', opacity: 0 }
+        ], { duration: startX ? 150 : 170, easing: EASE_IN, fill: 'forwards' });
+        lightboxFigure.style.transform = '';
+        lightboxFigure.style.opacity = '';
+
+        Promise.all([
+          exitAnim.finished.catch(function () {}),
+          Promise.race([imageReady, wait(900)]) // nunca trava se a rede estiver lenta
+        ]).then(function () {
+          if (token !== navToken) return null;
+          renderLightboxItem(target);
+
+          const enterAnim = lightboxFigure.animate([
+            { transform: 'translate3d(' + (-exitX * 0.7) + 'px, 0, 0)', opacity: 0 },
+            { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+          ], { duration: 300, easing: EASE_OUT });
+          exitAnim.cancel();
+          return enterAnim.finished.catch(function () {});
+        }).then(function () {
+          if (token !== navToken) return;
+          lightboxFigure.classList.remove('is-dragging');
+          isSliding = false;
+
+          if (pendingDirection) {
+            const next = pendingDirection;
+            pendingDirection = 0;
+            navigateSlide(next);
+          }
+        });
+      }
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightboxPrev.addEventListener('click', function () { navigateSlide(-1); });
+      lightboxNext.addEventListener('click', function () { navigateSlide(1); });
+
+      lightbox.addEventListener('click', function (event) {
+        if (event.target === lightbox || event.target === lightboxStage) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (event.key === 'Escape') closeLightbox();
+        if (event.key === 'ArrowRight') navigateSlide(1);
+        if (event.key === 'ArrowLeft') navigateSlide(-1);
+      });
+
+      // Swipe: acompanha o dedo (via rAF), detecta eixo e considera velocidade do gesto
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchDeltaX = 0;
+      let lastMoveX = 0;
+      let lastMoveTime = 0;
+      let swipeVelocity = 0;
+      let swipeAxis = null;
+      let isTracking = false;
+      let dragFrame = 0;
+      let dragX = 0;
+      let dragOpacity = 1;
+
+      function applyDrag() {
+        dragFrame = 0;
+        lightboxFigure.style.transform = 'translate3d(' + dragX + 'px, 0, 0)';
+        lightboxFigure.style.opacity = String(dragOpacity);
+      }
+
+      function snapBack() {
+        if (!canAnimate) {
+          stopFigureAnimations();
+          return;
+        }
+        const anim = lightboxFigure.animate([
+          { transform: 'translate3d(' + dragX + 'px, 0, 0)', opacity: dragOpacity },
+          { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+        ], { duration: 280, easing: EASE_OUT });
+        lightboxFigure.style.transform = '';
+        lightboxFigure.style.opacity = '';
+        anim.finished.catch(function () {}).then(function () {
+          if (!isTracking && !isSliding) lightboxFigure.classList.remove('is-dragging');
+        });
+      }
+
+      lightboxStage.addEventListener('touchstart', function (event) {
+        if (isSliding || availableItems().length < 2 || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        touchStartX = lastMoveX = touch.clientX;
+        touchStartY = touch.clientY;
+        lastMoveTime = event.timeStamp;
+        touchDeltaX = 0;
+        swipeVelocity = 0;
+        swipeAxis = null;
+        isTracking = true;
+      }, { passive: true });
+
+      lightboxStage.addEventListener('touchmove', function (event) {
+        if (!isTracking || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+
+        if (!swipeAxis) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          swipeAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          if (swipeAxis === 'x') lightboxFigure.classList.add('is-dragging');
+        }
+        if (swipeAxis !== 'x') return;
+
+        const dt = event.timeStamp - lastMoveTime;
+        if (dt > 0) {
+          swipeVelocity = 0.8 * ((touch.clientX - lastMoveX) / dt) + 0.2 * swipeVelocity;
+        }
+        lastMoveX = touch.clientX;
+        lastMoveTime = event.timeStamp;
+        touchDeltaX = dx;
+
+        const width = lightboxStage.clientWidth || window.innerWidth;
+        dragX = dx * 0.85;
+        dragOpacity = Math.max(0.35, 1 - Math.abs(dx) / (width * 1.1));
+        if (!dragFrame) dragFrame = window.requestAnimationFrame(applyDrag);
+      }, { passive: true });
+
+      function endSwipe(cancelled) {
+        if (!isTracking) return;
+        isTracking = false;
+        if (dragFrame) {
+          window.cancelAnimationFrame(dragFrame);
+          dragFrame = 0;
+          applyDrag();
+        }
+        if (swipeAxis !== 'x') return;
+
+        const width = lightboxStage.clientWidth || window.innerWidth;
+        const distanceOk = Math.abs(touchDeltaX) > Math.min(80, width * 0.18);
+        const flickOk = Math.abs(swipeVelocity) > 0.45 &&
+          Math.sign(swipeVelocity) === Math.sign(touchDeltaX) &&
+          Math.abs(touchDeltaX) > 20;
+
+        if (!cancelled && (distanceOk || flickOk)) {
+          navigateSlide(touchDeltaX < 0 ? 1 : -1, dragX, dragOpacity);
+        } else {
+          snapBack();
+        }
+        touchDeltaX = 0;
+        dragX = 0;
+        dragOpacity = 1;
+      }
+
+      lightboxStage.addEventListener('touchend', function () { endSwipe(false); });
+      lightboxStage.addEventListener('touchcancel', function () { endSwipe(true); });
+    })();
+  </script>
+</body>
+</html>
